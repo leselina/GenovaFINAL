@@ -1,4 +1,4 @@
-
+from .clinvar_client import search_clinvar_variant
 import tempfile
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -58,12 +58,40 @@ async def upload_vcf(file: UploadFile = File(...)):
                 detail=f"Could not connect to Ensembl VEP: {error}"
             )
 
-        return {
+                # Search ClinVar for each variant
+        clinvar_results = []
+
+        for variant in variants:
+            try:
+                clinvar_result = search_clinvar_variant(
+    chromosome=str(variant["chromosome"]),
+    position=int(variant["position"]),
+    reference=variant["reference"],
+    alternate=variant["alternate"],
+    assembly="GRCh38",
+    variant_id=str(variant.get("id", ""))
+)
+
+            except Exception as error:
+                print("CLINVAR ERROR:", repr(error))
+
+                clinvar_result = {
+                    "status": "unavailable",
+                    "variant": variant,
+                    "records": [],
+                    "error": str(error)
+                }
+
+            clinvar_result["variant"] = variant
+            clinvar_results.append(clinvar_result)
+
+            return {
             "filename": file.filename,
             "number_of_variants": len(variants),
             "variants": variants,
-            "annotations": annotations
-        }
+            "annotations": annotations,
+            "clinvar_results": clinvar_results
+             }
 
     except (UnicodeDecodeError, ValueError):
         raise HTTPException(

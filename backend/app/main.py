@@ -1,16 +1,33 @@
+
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
 import httpx
 from fastapi import FastAPI, HTTPException, Query, Request
+from pydantic import BaseModel
 
 from .config import Settings
 from .analysis.vcf_routes import router as vcf_router
+from .analysis.ai_interpreter import (
+    interpret_variant,
+    chat_with_genova,
+)
 from .explorer.glossary import CATEGORY_BY_KEY, normalize_glossary_text, search_variants
 from .explorer.models import ExplorerResult, GlossaryResult
 from .explorer.ncbi import SourceUnavailable
 from .explorer.service import explore
+
+
+class InterpretationRequest(BaseModel):
+    vep_data: dict
+    clinvar_data: dict
+
+
+class ChatRequest(BaseModel):
+    vep_data: dict
+    clinvar_data: dict
+    conversation: list[dict]
 
 
 def normalize_query(query: str) -> str:
@@ -38,6 +55,37 @@ def create_app(
     @application.get("/health")
     async def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @application.post("/api/interpret")
+    async def interpret(data: InterpretationRequest) -> dict:
+        result = interpret_variant(
+            vep_data=data.vep_data,
+            clinvar_data=data.clinvar_data
+        )
+
+        if result.get("status") == "error":
+            raise HTTPException(
+                status_code=503,
+                detail=result.get("message", "AI interpretation unavailable.")
+            )
+
+        return result
+
+    @application.post("/api/chat")
+    async def chat(data: ChatRequest) -> dict:
+        result = chat_with_genova(
+            vep_data=data.vep_data,
+            clinvar_data=data.clinvar_data,
+            conversation=data.conversation,
+        )
+
+        if result.get("status") == "error":
+            raise HTTPException(
+                status_code=503,
+                detail=result.get("message", "AI chat unavailable.")
+            )
+
+        return result
 
     @application.get("/api/explore", response_model_exclude_unset=True)
     async def search(
