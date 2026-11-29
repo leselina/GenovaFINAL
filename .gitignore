@@ -72,3 +72,4 @@ Desktop.ini
 # Logs
 # =========================
 *.log
+/frontend/next-env.d.ts
