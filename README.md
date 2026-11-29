@@ -1,143 +1,388 @@
-# Genova
+# Genova — Genetic Analysis & AI-Assisted Interpretation
 
-Genova is a university hackathon project for genetic analysis and AI-assisted interpretation. Genetic Analysis opens at `/` with a preview of the analysis workflow. Genome Explorer at `/explorer` provides genetics explanations, variant glossary entries, human gene lookup, and source links.
+Genova is a university hackathon project that combines bioinformatics tools and local AI to help users explore genetic variants and understand their potential biological and clinical significance.
 
-## Windows setup
+The application provides a genetic analysis workflow, variant annotation, ClinVar evidence, AI-assisted interpretation, and a Genome Explorer with genetics explanations and a variant glossary.
 
-Install [Node.js LTS](https://nodejs.org/en/download/) version 22 or newer and [Python 3.12](https://www.python.org/downloads/windows/), then open a fresh PowerShell window in the `genova` folder. If you use the Python Install Manager, install that runtime with `py install 3.12`.
+Genova is designed as an educational and research-support tool. It does not provide medical diagnoses or replace professional genetic counselling.
 
-```powershell
-node --version
-npm.cmd --version
-py -3.12 --version
+## Features
+
+### 1. Genetic Analysis
+
+Available at `/`.
+
+- Upload and process VCF files.
+- Parse genetic variant information.
+- Annotate variants using the Ensembl Variant Effect Predictor (VEP).
+- Retrieve available clinical classification evidence from ClinVar.
+- Display variant information and supporting evidence.
+- Generate AI-assisted explanations of the analyzed variants.
+
+### 2. Genova AI
+
+Genova includes an interactive AI assistant that uses the genetic analysis results as context.
+
+It can:
+- Explain genetic variants and associated genes.
+- Interpret VEP annotations and their predicted consequences.
+- Explain ClinVar classifications.
+- Clarify biological mechanisms and scientific terminology.
+- Answer follow-up questions about the analyzed variant.
+
+**AI technology:** Genova uses Ollama to run a language model locally.
+
+- Runtime: [Ollama](https://ollama.com/)
+- Model: `llama3.2:3b`
+
+The AI assistant uses the available VEP and ClinVar information as context. It should distinguish database evidence, computational predictions, and general biological background.
+
+### 3. Genome Explorer
+
+Available at `/explorer`.
+
+Genome Explorer provides:
+- Genetics explanations and terminology.
+- A searchable variant glossary.
+- Human gene lookup.
+- Biological definitions and examples.
+- Links to scientific and institutional sources.
+
+The glossary includes terms such as missense variants, insertions and deletions, frameshifts, inversions, and alleles.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Backend | Python, FastAPI |
+| Variant annotation | Ensembl VEP |
+| Clinical evidence | NCBI ClinVar |
+| Local AI runtime | Ollama |
+| AI model | Llama 3.2 (3B) |
+| Version control | Git and GitHub |
+
+## Prerequisites
+
+Install the following software before setting up Genova:
+
+- [Git](https://git-scm.com/downloads)
+- [Node.js LTS](https://nodejs.org/)
+- Python 3.12
+- [Ollama](https://ollama.com/download)
+
+You will also need an internet connection to install dependencies and retrieve external variant annotations and database information.
+
+## Installation — macOS
+
+### 1. Clone the repository
+
+Open Terminal:
+
+```bash
+git clone https://github.com/leselina/GenovaFINAL.git
+cd GenovaFINAL
 ```
 
-Use `npm.cmd` in PowerShell so the commands also work on systems that block PowerShell scripts.
+The repository is private, so you need permission to access it.
 
-### Install dependencies
+### 2. Set up Python
 
-Run these commands from the project root. The virtual environment stays in `.venv` and the commands use its Python executable directly.
+Create a virtual environment in the project root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install the backend dependencies:
+
+```bash
+python -m pip install -r backend/requirements.txt certifi
+```
+
+`certifi` provides trusted CA certificates for secure HTTPS connections.
+
+### 3. Set up the frontend
+
+```bash
+cd frontend
+npm install
+cd ..
+```
+
+### 4. Set up the AI model
+
+Install and open Ollama.
+
+Download the model:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+Verify that it is installed:
+
+```bash
+ollama list
+```
+
+Ollama usually runs its local server automatically after installation. If it is not already running, start it with:
+
+```bash
+ollama serve
+```
+
+## Installation — Windows
+
+### 1. Clone the repository
+
+Open PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+git clone https://github.com/leselina/GenovaFINAL.git
+cd GenovaFINAL
+```
+
+### 2. Set up Python
+
+Create a virtual environment:
+
+```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend/requirements-dev.txt
-
-Set-Location frontend
-npm.cmd ci
-Set-Location ..
 ```
 
-If `py` is unavailable and `python --version` shows Python 3.12, use `python -m venv .venv`. If you already have a `.env` with local settings, keep it and skip the copy command. The dev requirements install both FastAPI and pytest. `npm.cmd ci` installs the frontend versions recorded in `frontend/package-lock.json`.
-
-### Start Genova
-
-In the **first PowerShell window**, from the project root, start FastAPI.
+Install the backend dependencies:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --reload-dir backend --host 127.0.0.1 --port 8000
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt certifi
 ```
 
-In a **second PowerShell window**, from the project root, start Next.js.
+### 3. Set up the frontend
 
 ```powershell
-Set-Location frontend
+cd frontend
+npm.cmd install
+cd ..
+```
+
+### 4. Set up the AI model
+
+Install and open Ollama from [ollama.com](https://ollama.com/).
+
+Open PowerShell:
+
+```powershell
+ollama pull llama3.2:3b
+```
+
+Verify the model:
+
+```powershell
+ollama list
+```
+
+## Starting Genova
+
+Genova uses three services:
+
+1. Ollama — local AI model runtime.
+2. FastAPI — Python backend.
+3. Next.js — frontend.
+
+Start each service in a separate terminal.
+
+### Terminal 1 — Ollama
+
+Usually Ollama runs automatically.
+
+If it is not running:
+
+```bash
+ollama serve
+```
+
+### Terminal 2 — Backend
+
+Run this command from the project root.
+
+**macOS:**
+
+```bash
+source .venv/bin/activate
+python -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
+
+**Windows PowerShell:**
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+```
+
+The backend runs at:
+
+`http://127.0.0.1:8000`
+
+### Terminal 3 — Frontend
+
+Open a new terminal.
+
+**macOS:**
+
+```bash
+cd frontend
+npm run dev
+```
+
+**Windows PowerShell:**
+
+```powershell
+cd frontend
 npm.cmd run dev
 ```
 
-Open [Genetic Analysis](http://localhost:3000) or [Genome Explorer](http://localhost:3000/explorer). Visits to `/analysis` redirect to `/`. Leave both terminals open while using the app. Press `Ctrl+C` in each terminal when finished. The API serves [interactive docs](http://127.0.0.1:8000/docs) and a [health check](http://127.0.0.1:8000/health).
+The frontend runs at:
 
-### Try the Genetic Analysis workspace
+`http://localhost:3000`
 
-The workspace previews Upload → Analyze → Interpret → Review. File selection and bounded format checks run locally in the browser. The `.vcf` check reads the file-format header, and the `.vcf.gz` check reads the gzip signature. Server uploads, full file and reference assembly validation, biological results, and AI interpretation are in development.
+Open Genova in your browser:
 
-To try file selection, create a synthetic VCF header in PowerShell.
+- Genetic Analysis: http://localhost:3000/
+- Genome Explorer: http://localhost:3000/explorer
 
-```powershell
-$genovaPreview = Join-Path $env:TEMP ("genova-{0}.vcf" -f [guid]::NewGuid())
-@('##fileformat=VCFv4.3', "#CHROM`tPOS`tID`tREF`tALT`tQUAL`tFILTER`tINFO") |
-  Set-Content -LiteralPath $genovaPreview -Encoding ascii
-$genovaPreview
-```
+Keep the services running while using the application. Press `Ctrl+C` in the relevant terminal to stop a service.
 
-On the homepage, choose **Start genetic analysis** and select or drop the printed file. The workspace shows file information after the local check. Remove the file to restore the empty state, or drop a `.txt` file to see the unsupported-format message.
+## Backend API
 
-### Try the Variant glossary
+FastAPI provides interactive API documentation:
 
-Open **Genome Explorer** in the navigation.
+- API documentation: http://127.0.0.1:8000/docs
+- Health check: http://127.0.0.1:8000/health
 
-1. Search for `Missense` in the main search bar, read its definition, and open a source link.
-2. In the **Variant glossary**, select **Insertions and deletions** and search for `frameshift`.
-3. Expand **Frameshift** to read its definition, mechanism, example, potential impact, and linked references.
-4. Search for `Inversion` in the main search bar to see a verification note and a companion reference alongside the original citation.
-5. Search for `Allele` and `BRCA1` in the main search bar to check the concept and human gene results.
+The Next.js frontend communicates with the FastAPI backend through its API routes.
 
-### Optional configuration
+## Configuration
 
-Use the root `.env` file for local configuration. Restart the affected server after editing it.
+The backend uses the following local services and configuration:
 
 | Setting | Purpose |
-| --- | --- |
-| `BACKEND_URL` | FastAPI address used by the Next.js server. The default is `http://127.0.0.1:8000`. |
-| `AI_API_KEY` | Optional key for an OpenAI-compatible provider in Genome Explorer. Leave it blank to use source-based explanations. |
-| `AI_API_BASE_URL` | Base URL for the AI provider. The example uses OpenAI. |
-| `AI_MODEL` | Model to use with the configured provider. |
-| `NCBI_API_KEY` | Optional key for NCBI Datasets requests. |
+|---|---|
+| `BACKEND_URL` | FastAPI address used by the Next.js server. Default: `http://127.0.0.1:8000`. |
+| Ollama URL | Local AI server. Default: `http://localhost:11434`. |
+| Model | Local language model. Default: `llama3.2:3b`. |
+| `NCBI_API_KEY` | Optional key for supported NCBI requests. |
 
-Keep API keys in the backend environment. Use `.env.example` to share configuration names and example values.
+The AI interpreter currently uses the Ollama URL and model defined in `backend/app/analysis/ai_interpreter.py`.
 
-## How Genome Explorer works
+Never commit passwords, API keys, or other secrets to GitHub.
 
-Next.js forwards searches to FastAPI. The backend matches common concepts against a small collection based on the NHGRI glossary and queries NCBI Datasets for human genes. The result links to the original glossary entry or gene record. [NHGRI Talking Glossary](https://www.genome.gov/genetics-glossary), [NCBI Datasets API](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/api/rest-api/)
-
-FastAPI gathers evidence before requesting an optional AI explanation. It supplies the source links from that evidence and labels generated explanations in the response. If the AI service is unavailable, the app can show source-based content. Some example genes have saved source records for use when NCBI is unavailable.
-
-FastAPI also serves the variant glossary from `backend/app/explorer/variant_terms.py` using the dependencies above. The glossary displays the supplied wording and sources. `/api/explore` can return a glossary entry by name, and `/api/explore/glossary` supports browsing by `q` and `category`.
-
-Future genetic analysis belongs in `backend/app/analysis/`. See the integration guide for the planned FastAPI handoff. [INTEGRATION.md](INTEGRATION.md)
-
-## Checks
-
-Run the backend tests from the project root.
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest
-```
-
-Run the frontend checks from `frontend`. Stop its development server before the build.
-
-```powershell
-npm.cmd run typecheck
-npm.cmd run build
-```
-
-To check FastAPI directly while it is running, use PowerShell.
-
-```powershell
-Invoke-RestMethod 'http://127.0.0.1:8000/health'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/explore?q=allele'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/explore?q=Missense'
-Invoke-RestMethod 'http://127.0.0.1:8000/api/explore/glossary?q=frameshift&category=Insertions%20and%20deletions'
-```
-
-If the site cannot reach FastAPI, check that the health endpoint responds and that `BACKEND_URL` matches the host and port used by Uvicorn. If Next.js chooses a different port, use the URL printed in its terminal.
-
-## Project layout
+## Project Structure
 
 ```text
-frontend/              Next.js pages, styles, and server proxy
-backend/app/           FastAPI and Genome Explorer
-backend/app/analysis/  Location for future Python analysis functions
-tests/                 Python tests
+Genova/
+│
+├── backend/
+│   └── app/
+│       ├── analysis/
+│       │   ├── vcf_parser.py
+│       │   ├── vcf_routes.py
+│       │   ├── vep_client.py
+│       │   ├── clinvar_client.py
+│       │   └── ai_interpreter.py
+│       │
+│       ├── explorer/
+│       │   ├── catalog.py
+│       │   ├── glossary.py
+│       │   ├── models.py
+│       │   ├── service.py
+│       │   └── variant_terms.py
+│       │
+│       └── main.py
+│
+├── frontend/
+│   ├── app/
+│   │   └── api/
+│   │       └── explore/
+│   │           ├── chat/
+│   │           └── interpret/
+│   │
+│   ├── components/
+│   │   ├── GenovaChat.tsx
+│   │   ├── analysis-workspace.tsx
+│   │   ├── analysis-file-input.tsx
+│   │   ├── genome-explorer.tsx
+│   │   └── variant-glossary.tsx
+│   │
+│   └── lib/
+│       └── backend.ts
+│
+├── tests/
+├── INTEGRATION.md
+└── README.md
 ```
 
-## Artwork
+## Troubleshooting
 
-The original decorative DNA illustration is archived in `frontend/public/dna-helix.png`. It was created with the built-in image generation tool.
+### Python cannot import certifi
 
-<details>
-<summary>Image generation prompt</summary>
+Make sure the virtual environment is activated and install the package:
 
-> Website header illustration, no text. Create a premium science-editorial 3D visualization of a single elegant human DNA double helix, a physical molecular-style sculpture formed entirely from thousands of precise, tiny violet-blue and lavender points of light. Wide landscape composition with the helix on the center-right, extending diagonally from the lower left toward the upper right of the illustration. Make two strands and subtle ladder crossbars clearly readable, with delicate white-lilac highlights and sparse small floating particles. Deep near-black indigo backdrop (#0c1020) with the left and all outer edges dissolving into uniform dark negative space, designed to blend seamlessly into a dark web header. Quiet, sophisticated, dimensional, high contrast on the helix, restrained palette, sharp microtexture, subtle depth of field. No typography, no glyphs, no captions, no humans, no borders, no dashboards.
+```bash
+python -m pip install certifi
+```
 
-</details>
+### Ollama is unavailable
+
+Check that Ollama is running:
+
+```bash
+ollama list
+```
+
+If the local server is not running, start it:
+
+```bash
+ollama serve
+```
+
+Make sure the model is installed:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+### Frontend cannot connect to the backend
+
+Check that FastAPI is running and that the health endpoint responds:
+
+http://127.0.0.1:8000/health
+
+Also check that the frontend uses the correct `BACKEND_URL`.
+
+### Port already in use
+
+If port 3000 or 8000 is occupied, stop the other development server or configure a different port and update the corresponding backend URL.
+
+### React hydration errors
+
+Browser extensions can modify HTML before React loads. Extensions such as Grammarly may cause hydration warnings. Temporarily disable the extension and reload the page to check whether it is responsible.
+
+## Scientific Limitations
+
+Genova combines external databases, computational predictions, and AI-generated explanations.
+
+- VEP annotations describe predicted consequences and do not independently establish pathogenicity.
+- ClinVar classifications reflect submitted clinical interpretations and may differ between submissions.
+- AI-generated explanations can contain inaccuracies and should be checked against the original evidence.
+- A database classification does not establish an individual's genetic or medical status.
+
+Genova is an educational bioinformatics project, not a diagnostic medical system.
+
+## References
+
+- [Ensembl Variant Effect Predictor](https://www.ensembl.org/info/docs/tools/vep/index.html)
+- [NCBI ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/)
+- [Ollama](https://ollama.com/)
+- [Llama 3.2](https://ollama.com/library/llama3.2)
+- [NHGRI Talking Glossary](https://www.genome.gov/genetics-glossary)
+- [NCBI Datasets](https://www.ncbi.nlm.nih.gov/datasets/)
